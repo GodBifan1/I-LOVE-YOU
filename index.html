@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>I LOVE YOU</title>
+<style>
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body {
+  width: 100%; height: 100%; margin: 0; padding: 0;
+  background: #000; overflow: hidden; user-select: none;
+}
+body {
+  background: radial-gradient(ellipse at center, #3a0018 0%, #0a0000 60%, #000 100%);
+}
+#bg {
+  position: fixed; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; object-position: center;
+  z-index: 1; pointer-events: none;
+  opacity: 0; transition: opacity 0.4s ease;
+  animation: gentleZoom 8s ease-in-out infinite alternate;
+}
+#bg.loaded { opacity: 1; }
+@keyframes gentleZoom { from { transform: scale(1); } to { transform: scale(1.025); } }
+
+#hearts { position: fixed; inset: 0; z-index: 2; pointer-events: none; overflow: hidden; }
+.heart {
+  position: absolute; bottom: -60px; font-size: 22px; line-height: 1;
+  opacity: 0; will-change: transform, opacity;
+  animation-name: floatHeart; animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  filter: drop-shadow(0 0 8px rgba(255, 60, 120, 0.9));
+}
+@keyframes floatHeart {
+  0%   { transform: translate3d(0, 0, 0) scale(0.6) rotate(0deg); opacity: 0; }
+  12%  { opacity: 0.95; }
+  50%  { transform: translate3d(var(--sway, 20px), -55vh, 0) scale(1.05) rotate(12deg); opacity: 0.95; }
+  85%  { opacity: 0.8; }
+  100% { transform: translate3d(calc(var(--sway, 20px) * -1), -115vh, 0) scale(0.75) rotate(-12deg); opacity: 0; }
+}
+audio { display: none; }
+</style>
+</head>
+<body>
+
+<img id="bg" alt="I LOVE YOU">
+<div id="hearts" aria-hidden="true"></div>
+
+<audio
+  id="bgm"
+  src="/bot-dame-acc-tiktok/bot.mp3?v=20261219-7"
+  autoplay
+  loop
+  playsinline
+  preload="auto"
+></audio>
+
+<script>
+(() => {
+  'use strict';
+
+  /* ============================================================
+     1) ẢNH: THỬ NHIỀU ĐƯỜNG DẪN + TÊN FILE
+     ============================================================ */
+  const bg = document.getElementById('bg');
+  const imgCandidates = [
+    '/bot-dame-acc-tiktok/love.jpg',
+    '/bot-dame-acc-tiktok/love.jpeg',
+    '/bot-dame-acc-tiktok/love.JPG',
+    '/bot-dame-acc-tiktok/love.JPEG',
+    '/bot-dame-acc-tiktok/love.png',
+    '/bot-dame-acc-tiktok/love.PNG',
+    '/bot-dame-acc-tiktok/love.webp',
+    '/bot-dame-acc-tiktok/love.gif',
+    '/bot-dame-acc-tiktok/Love.jpg',
+    '/bot-dame-acc-tiktok/Love.png',
+    '/bot-dame-acc-tiktok/i-love-you.jpg',
+    '/bot-dame-acc-tiktok/i-love-you.png',
+    '/bot-dame-acc-tiktok/anh.jpg',
+    '/bot-dame-acc-tiktok/anh.png',
+    '/bot-dame-acc-tiktok/image.jpg',
+    '/bot-dame-acc-tiktok/image.png',
+    '/bot-dame-acc-tiktok/bg.jpg',
+    '/bot-dame-acc-tiktok/bg.png',
+    '/bot-dame-acc-tiktok/background.jpg',
+    '/bot-dame-acc-tiktok/background.png',
+    '/bot-dame-acc-tiktok/cover.jpg',
+    '/bot-dame-acc-tiktok/cover.png',
+    '/bot-dame-acc-tiktok/main.jpg',
+    '/bot-dame-acc-tiktok/main.png',
+    '/bot-dame-acc-tiktok/assets/love.jpg',
+    '/bot-dame-acc-tiktok/assets/love.png',
+    '/bot-dame-acc-tiktok/img/love.jpg',
+    '/bot-dame-acc-tiktok/img/love.png',
+    '/bot-dame-acc-tiktok/images/love.jpg',
+    '/bot-dame-acc-tiktok/images/love.png',
+    'love.jpg', './love.jpg',
+    'love.png', './love.png',
+    'anh.jpg', './anh.jpg',
+    'image.jpg', './image.jpg'
+  ];
+  let imgIdx = 0, imgOk = false;
+
+  function tryNextImage() {
+    if (imgOk) return;
+    if (imgIdx >= imgCandidates.length) {
+      bg.style.display = 'none';
+      console.warn('[image] Không tìm thấy ảnh nào trong danh sách đã thử. Hãy up ảnh tên "love.jpg" vào cùng thư mục index.html.');
+      return;
+    }
+    bg.src = imgCandidates[imgIdx++];
+  }
+  bg.addEventListener('load', () => {
+    imgOk = true;
+    bg.classList.add('loaded');
+    console.log('[image] Đã load ảnh:', bg.src);
+  });
+  bg.addEventListener('error', tryNextImage);
+  tryNextImage();
+
+  /* ============================================================
+     2) TIM BAY
+     ============================================================ */
+  const heartsBox = document.getElementById('hearts');
+  const heartIcons = ['❤️', '💖', '💕', '💗', '💓', '♥️', '💘'];
+  for (let i = 0; i < 26; i++) {
+    const el = document.createElement('span');
+    el.className = 'heart';
+    el.textContent = heartIcons[Math.floor(Math.random() * heartIcons.length)];
+    el.style.left = (Math.random() * 100) + '%';
+    el.style.fontSize = (14 + Math.random() * 22) + 'px';
+    el.style.animationDuration = (7 + Math.random() * 7) + 's';
+    el.style.animationDelay = (-Math.random() * 12) + 's';
+    el.style.setProperty('--sway', ((Math.random() > 0.5 ? 1 : -1) * (14 + Math.random() * 34)) + 'px');
+    heartsBox.appendChild(el);
+  }
+
+  /* ============================================================
+     3) AUDIO: TỰ ĐỘNG PHÁT NGAY - KHÔNG CẦN CLICK
+     ============================================================ */
+  const audio = document.getElementById('bgm');
+  let hasStarted = false;
+
+  audio.loop = true;
+  audio.muted = false;
+  audio.volume = 1;
+  audio.playsInline = true;
+  audio.autoplay = true;
+  audio.setAttribute('playsinline', '');
+  audio.setAttribute('webkit-playsinline', '');
+
+  function markStarted() {
+    if (!hasStarted) {
+      hasStarted = true;
+      console.log('[audio] ✅ Đang phát:', audio.currentSrc || audio.src);
+    }
+  }
+  audio.addEventListener('playing', markStarted);
+  audio.addEventListener('canplay', () => { tryPlayNow(); });
+  audio.addEventListener('canplaythrough', () => { tryPlayNow(); });
+  audio.addEventListener('loadeddata', () => { tryPlayNow(); });
+  audio.addEventListener('loadedmetadata', () => { tryPlayNow(); });
+
+  /* --- Chiến lược 1: play() trực tiếp --- */
+  function tryPlayDirect() {
+    if (!audio.paused) { markStarted(); return Promise.resolve(true); }
+    audio.muted = false;
+    audio.volume = 1;
+    try {
+      const p = audio.play();
+      if (p && typeof p.then === 'function') {
+        return p.then(() => { markStarted(); return true; })
+                .catch(() => false);
+      }
+      markStarted();
+      return Promise.resolve(true);
+    } catch (_) { return Promise.resolve(false); }
+  }
+
+  /* --- Chiến lược 2: muted → play → unmute --- */
+  /* Một số WebView chỉ cho muted autoplay; sau khi đã start,
+     thử unmute. Nếu bị chặn unmute thì vẫn giữ trạng thái muted
+     (im lặng) nhưng audio vẫn "chạy ngầm" và sẽ rất dễ unmute
+     khi user chạm vào. */
+  function tryMutedUnmute() {
+    if (!audio.paused) return Promise.resolve(true);
+    return new Promise((resolve) => {
+      audio.muted = true;
+      const p = audio.play();
+      if (!p || typeof p.then !== 'function') {
+        // Trình duyệt cũ: đã play được
+        try { audio.muted = false; audio.volume = 1; markStarted(); } catch(_) {}
+        resolve(true);
+        return;
+      }
+      p.then(() => {
+        // Đã phát được (muted). Thử bỏ mute.
+        try {
+          audio.muted = false;
+          audio.volume = 1;
+          markStarted();
+          console.log('[audio] ✅ Autoplay qua chiến lược muted→unmute');
+        } catch (_) {}
+        resolve(true);
+      }).catch(() => {
+        try { audio.muted = false; } catch (_) {}
+        resolve(false);
+      });
+    });
+  }
+
+  /* --- Chiến lược 3: load() rồi play() ngay --- */
+  function tryLoadThenPlay() {
+    try { audio.load(); } catch (_) {}
+    return tryPlayDirect();
+  }
+
+  /* --- Chạy tất cả các chiến lược song song --- */
+  function tryPlayNow() {
+    if (!audio.paused) { markStarted(); return Promise.resolve(true); }
+    return tryPlayDirect().then((ok) => {
+      if (ok) return true;
+      return tryMutedUnmute().then((ok2) => {
+        if (ok2) return true;
+        return tryLoadThenPlay();
+      });
+    });
+  }
+
+  /* --- Gọi ngay lập tức ở mọi thời điểm có thể --- */
+  tryPlayNow();                                       // Ngay khi script chạy
+  document.addEventListener('DOMContentLoaded', tryPlayNow);
+  window.addEventListener('load', tryPlayNow);
+  window.addEventListener('pageshow', tryPlayNow);
+
+  /* --- Retry cực mạnh: mỗi 100ms trong 15 giây --- */
+  let retryCount = 0;
+  const retryTimer = setInterval(() => {
+    retryCount++;
+    if (!audio.paused) { clearInterval(retryTimer); return; }
+    tryPlayNow().then((ok) => {
+      if (ok) clearInterval(retryTimer);
+    });
+    if (retryCount >= 150) clearInterval(retryTimer); // 150 * 100ms = 15s
+  }, 100);
+
+  /* --- Fallback cuối: nếu vẫn không được, unlock khi có BẤT KỲ
+         gesture nào (chạm, vuốt, cuộn, phím...) --- */
+  const silentUnlockEvents = [
+    'touchstart', 'touchend', 'pointerdown', 'pointerup',
+    'mousedown', 'click', 'keydown', 'scroll', 'wheel'
+  ];
+  function silentUnlock() {
+    if (audio.paused) {
+      audio.muted = false;
+      audio.volume = 1;
+      try { audio.play().catch(() => {}); } catch (_) {}
+    }
+  }
+  silentUnlockEvents.forEach((ev) => {
+    document.addEventListener(ev, silentUnlock, { passive: true });
+    window.addEventListener(ev, silentUnlock, { passive: true });
+  });
+
+  /* ============================================================
+     4) PHÁT KHI THOÁT WEBVIEW / BACK / ẨN TAB
+     ============================================================ */
+  let exitPlayed = false;
+  function playOnExit() {
+    if (!hasStarted && audio.paused) { tryPlayNow(); return; }
+    if (exitPlayed) return;
+    exitPlayed = true;
+    try {
+      audio.muted = false;
+      audio.volume = 1;
+      if (audio.paused) {
+        audio.currentTime = 0;
+        audio.play().catch(() => {});
+      }
+    } catch (_) {}
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') {
+      exitPlayed = false;
+      tryPlayNow();
+    } else if (document.visibilityState === 'hidden') {
+      playOnExit();
+    }
+  });
+  window.addEventListener('pagehide', playOnExit);
+  window.addEventListener('beforeunload', playOnExit);
+  window.addEventListener('unload', playOnExit);
+  document.addEventListener('touchend', () => {
+    if (!audio.paused) hasStarted = true;
+  }, { passive: true });
+
+})();
+</script>
+
+</body>
+</html>
